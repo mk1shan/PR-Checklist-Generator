@@ -1,0 +1,156 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PR Checklist Generator</title>
+<style>
+*{box-sizing:border-box}
+:root{--line:#dcdcd6;--mono:Consolas,"Courier New",monospace}
+body{margin:0;background:#f8f8f4;color:#21221f;font:15px/1.5 "Segoe UI",system-ui,sans-serif}
+main{width:min(1160px,90%);margin:auto;padding-bottom:32px}
+nav,.row,h1,button,small{display:flex;align-items:center;gap:9px}
+nav,.row{justify-content:space-between}
+nav{height:74px;border-bottom:1px solid var(--line)}
+svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.logo{width:33px;height:33px;background:#fb602d;border-radius:8px;padding:6px;color:white}
+nav b{display:flex;align-items:center;gap:10px;font-size:17px;letter-spacing:-.5px}
+small{color:#666861;font-size:13px}
+small svg{width:15px}
+header{padding:40px 0 34px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(36px,4.5vw,58px);font-weight:600;letter-spacing:-.06em;line-height:1.1;display:block}
+h1:after{content:".";color:#f45a24}
+p{color:#666861;margin-top:12px;font-size:17px}
+.grid{display:grid;grid-template-columns: 0.86fr 1.14fr;gap:5%}
+article{min-width:0}
+.row{height:60px}
+h2{font-size:19px;font-weight:600;letter-spacing:-.03em}
+label{display:block;font-size:14px;font-weight:600;margin:18px 0 7px}
+label:first-child{margin-top:12px}
+input,textarea,select,button{font:inherit;border-radius:7px;color:inherit}
+input,textarea,select{display:block;width:100%;padding:12px 14px;background:white;border:1px solid #cccdc6;box-shadow:0 1px 2px #00000006}
+textarea{height:167px;resize:vertical}
+::placeholder{color:#858680}
+:focus-visible{outline:2px solid #eb602e;outline-offset:3px}
+button{cursor:pointer;font-size:14px;font-weight:600;border:0;background:transparent;padding:0}
+#example{color:#a73b13}
+#example:hover{text-decoration:underline}
+form button{background:#242521;color:white;justify-content:space-between;padding:15px 19px;width:100%;margin-top:24px;font-size:16px}
+form button:hover{background:#41423e}
+#preview{background:#20221f;color:#efefe9;border-radius:13px;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 5px 14px #24261e0d}
+#preview .row{padding:0 22px;border-bottom:1px solid #3a3c38;flex:none}
+#preview h2{display:flex;align-items:center;gap:9px;font:14px var(--mono);letter-spacing:0}
+#preview h2 svg{color:#ff885c}
+#copy{border:1px solid #555751;padding:7px 11px;font-size:13px;background:#30322e}
+#copy:hover{background:#42443e}
+#copy svg{width:15px}
+#result{padding:20px 23px 25px 0;font:14px/1.75 var(--mono);counter-reset:line;overflow-wrap:anywhere;white-space:pre-wrap}
+.line{display:flex;min-height:1.75em}
+.line:before{counter-increment:line;content:counter(line);color:#81847c;text-align:right;flex:0 0 36px;margin-right:21px}
+.heading{color:#ff9168;font-weight:bold}
+.check{color:#adce9e;flex:none;white-space:pre}
+footer{border-top:1px solid #3a3c38;margin-top:auto;display:flex;justify-content:space-between;padding:13px 22px;color:#b8bbb1;font:12px var(--mono)}
+#status:before{content:"●";color:#ff885c;margin-right:8px}
+@media(max-width:850px){main{max-width:620px}.grid{grid-template-columns:1fr;gap:30px}header{padding:30px 0 14px}nav{height:62px}small{font-size:12px}p{font-size:16px}input,textarea,select{font-size:16px}#preview .row{padding:0 14px}#result{font-size:13px;padding-right:14px}.line:before{flex-basis:26px;margin-right:12px}#copy{font-size:12px;padding:7px}#preview h2{font-size:12px}}
+@media(max-width:420px){#preview h2 svg,small svg{display:none}nav b{font-size:15px}small{font-size:11px}}
+</style>
+<main>
+<nav><b><svg class="logo" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2.5"/><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M6 8v8m12 0V9q0-4-4-4h-2m3-3-3 3 3 3"/></svg>PR Checklist</b><small><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Runs locally</small></nav>
+<header><h1>PR Checklist Generator</h1><p>Turn a GitHub issue into a ready-to-paste pull request checklist.</p></header>
+<div class="grid">
+<article>
+<div class="row"><h2>Issue details</h2><button id="example">Try an example ↗</button></div>
+<form>
+<label for="title">Issue title</label>
+<input id="title" required pattern=".*\S.*" placeholder="e.g. Add dark mode to the dashboard">
+<label for="description">Issue description</label>
+<textarea id="description" required placeholder="Paste your GitHub issue description here…"></textarea>
+<label for="project">Project type</label>
+<select id="project"><option>Web app</option><option>Backend / API</option><option>Mobile app</option><option>Library / SDK</option><option>Documentation</option><option>Other</option></select>
+<button>Generate checklist <svg viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></svg></button>
+</form>
+</article>
+<article id="preview" tabindex="-1">
+<div class="row"><h2><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="18" rx="2"/><rect x="9" y="2" width="6" height="4" rx="1" fill="white"/><path d="m9 14 2 2 4-5"/></svg>checklist.md</h2>
+<button id="copy"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M15 5V3H3v12h2"/></svg><span aria-live="polite">Copy Markdown</span></button></div>
+<div id="result"></div><footer><span id="status">Example preview</span><span>Markdown</span></footer>
+</article>
+</div>
+
+</main>
+<script>
+const $=id=>document.getElementById(id)
+const form=document.querySelector('form'), desc=$('description'), copy=$('copy'), label=copy.querySelector('span')
+const profiles=[
+['Update the affected components and styles','Check keyboard navigation and narrow screens','Attach before and after views on desktop and mobile','Check for layout shifts and browser differences'],
+['Update the endpoint and its API documentation','Test valid, invalid and unauthorized requests','Include sample requests and responses or mark N/A','Check compatibility with existing clients'],
+['Update the affected screens and navigation','Test on supported devices and OS versions','Attach device screenshots for changed screens','Check offline behavior and app upgrades'],
+['Update the public interface and usage examples','Run unit tests and a consumer integration test','Attach example output or mark N/A','Check for breaking changes and versioning impact'],
+['Update related pages and examples','Verify links and run code samples','Attach a rendered preview for layout changes','Check for outdated instructions on related pages'],
+['Update the affected files and documentation','Run relevant checks and verify edge cases','Attach visual evidence or mark N/A','Identify affected workflows and dependencies']
+]
+let markdown='',timer
+desc.oninput=()=>desc.setCustomValidity('')
+form.onsubmit=e=>{
+ e.preventDefault()
+ if(!desc.value.trim()){desc.setCustomValidity('Enter an issue description.');desc.reportValidity();return}
+ const [change,test,shot,risk]=profiles[$('project').selectedIndex]
+ const items=desc.value.split(/\n/).map(s=>s.trim()).filter(s=>s&&!/^#|^<!--/.test(s))
+ const bullets=items.filter(s=>/^([-*+] |\d+[.)] )/.test(s))
+ const requirements=(bullets.length?bullets:items.length?items:[desc.value.trim()]).map(s=>s.replace(/^(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s*)?/,'')).filter(Boolean)
+ const sections={Summary:[$('title').value.trim()],Changes:[...requirements,change],Tests:['Verify the issue is resolved and add a regression test',test],Screenshots:[shot],Risks:[risk,'Document any rollout or rollback steps']}
+ render(sections,'Generated')
+ label.textContent='Copy Markdown'
+ if(matchMedia('(max-width:800px)').matches)$('preview').focus()
+}
+
+function render(sections,status){
+ const result=$('result')
+ result.replaceChildren()
+ $('status').textContent=status
+ markdown=Object.entries(sections).map(([name,items])=>'## '+name+'\n'+items.map(item=>(name==='Summary'?'':'- [ ] ')+item.replace(/</g,'&lt;')).join('\n')).join('\n\n')
+ for(const text of markdown.split('\n')){
+  const line=document.createElement('div')
+  line.className='line'
+  if(text.startsWith('## '))line.classList.add('heading')
+  if(text.startsWith('- [ ] ')){
+   const mark=document.createElement('span')
+   mark.className='check'
+   mark.textContent='- [ ] '
+   line.append(mark,text.slice(6))
+  }else line.textContent=text
+  result.append(line)
+ }
+}
+const demo={Summary:['Add dark mode to the dashboard'],Changes:['Add a theme switcher','Remember the selected theme'],Tests:['Verify both themes on desktop and mobile','Check that the theme persists on reload'],Screenshots:['Attach light and dark mode screenshots'],Risks:['Check contrast on charts and labels']}
+render(demo,'Example preview')
+$('example').onclick=()=>{
+ $('title').value=demo.Summary[0]
+ desc.value=demo.Changes.map(item=>'- '+item).join('\n')
+ desc.setCustomValidity('')
+ $('project').selectedIndex=0
+ render(demo,'Example preview')
+ $('example').hidden=true
+ label.textContent='Copy Markdown'
+}
+form.oninput=()=>{$('example').hidden=!!($('title').value||desc.value);$('status').textContent='Generate to update'}
+copy.onclick=async()=>{
+ clearTimeout(timer)
+ try{await navigator.clipboard.writeText(markdown)}
+ catch{
+ const box=document.createElement('textarea')
+ box.value=markdown
+ box.readOnly=true
+ $('preview').append(box)
+ box.select()
+ let ok=false
+ try{ok=document.execCommand('copy')}catch{}
+ if(!ok){label.textContent='Copy selected text';box.onblur=()=>{box.remove();label.textContent='Copy Markdown'};return}
+ box.remove()
+ }
+ label.textContent='Copied!'
+ timer=setTimeout(()=>label.textContent='Copy Markdown',2000)
+}
+</script>
+</html>
+
